@@ -1,4 +1,4 @@
-/* Shubh Laabh Creations: offline support (service worker).
+/* Shubh Labh Creations: offline support (service worker).
    - The app itself (index.html, icons, manifest) is saved on the phone and opens with no internet.
      If there is internet, the saved copy is refreshed in the background, so a new version
      appears the next time the app is opened.
@@ -6,12 +6,11 @@
    - The scanner's model files are saved by the app itself the first time the scanner loads.
    - /api/* (sending by WhatsApp or email) always goes to the network and is never saved.
    Change VERSION whenever you change the lists below, so phones pick up the new lists. */
-const VERSION = 'v3';
+const VERSION = 'v5';
 const SHELL = 'slc-shell-' + VERSION;
 const CDN = 'slc-cdn-' + VERSION;
 
-const SHELL_FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
-const TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
+const SHELL_FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'favicon.png'];
 const CDN_FILES = [
   TF,
   TF + '/dist/ort-wasm-simd-threaded.jsep.mjs',
