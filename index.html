@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shubh Laabh Creations</title>
+<title>Shubh Labh Creations</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D5561">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon-round.png">
+<link rel="apple-touch-icon" href="icon-round-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shubh Laabh">
+<meta name="apple-mobile-web-app-title" content="Shubh Labh">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -70,10 +70,17 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* Brand header */
-.brand{background:var(--peacock-ink);color:#F6F0E6;padding:18px 16px 14px;position:relative}
+.brand{background:var(--exh-bg);color:#F6F0E6;padding:18px 16px 14px;position:relative}
 .brand-row{display:flex;align-items:center;gap:12px}
-.emblem{width:44px;height:44px;color:var(--marigold);flex:none}
-.brand-name{font-family:var(--f-display);font-size:21px;letter-spacing:.08em;line-height:1.1}
+.emblem{
+  width:44px;
+  height:44px;
+  flex:none;
+  display:block;
+  object-fit:contain;
+  border-radius:50%;
+  background:#fff;
+}
 .brand-sub{font-size:12px;opacity:.82;margin-top:3px;letter-spacing:.02em}
 .brand-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .pill-dark{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;gap:6px}
@@ -89,7 +96,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .top-title{flex:1;min-width:0;padding-left:6px}
 .top-title h1{font-family:var(--f-display);font-size:20px;font-weight:400;letter-spacing:.01em}
 .top-title p{font-size:12px;color:var(--muted)}
-.top .emblem{width:30px;height:30px;color:var(--marigold)}
+.top .emblem{width:30px;height:30px}
 .icon-btn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:hover{background:var(--sunk)}
 
@@ -486,6 +493,32 @@ td.nm{min-width:120px;font-weight:600}
 .roadmap small{color:var(--muted);font-weight:500;font-size:11.5px}
 .h-display{font-family:var(--f-display);font-weight:400;font-size:21px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Camera icon in the empty bill button */
+.empty .btn svg.ic {
+  color: var(--ink);
+  stroke: var(--ink);
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-block;
+}
+/* Clear data warning in More menu */
+.danger-row {
+  background: rgba(192, 57, 43, 0.09);
+}
+
+.danger-row > svg.ic:not(.chev) {
+  color: var(--bad) !important;
+  stroke: var(--bad) !important;
+}
+
+.danger-row .lr-main b {
+  color: var(--bad);
+}
+
+button.list-row.danger-row:hover {
+  background: rgba(192, 57, 43, 0.16);
+}
 </style>
 
 <div id="app"></div>
@@ -500,7 +533,7 @@ td.nm{min-width:120px;font-weight:600}
 <script>
 'use strict';
 /* =====================================================================
-   SHUBH LAABH CREATIONS — AI-assisted Exhibition Sales & Inventory (DEMO)
+   SHUBH LABH CREATIONS — AI-assisted Exhibition Sales & Inventory (DEMO)
    Architecture (each service is a seam for the real integration later):
      ProductRepo  -> local storage today; Google Sheets / cloud DB later
      Recognition  -> simulated today;    real image-matching API later
@@ -592,8 +625,7 @@ const ICONS = {
   trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
 };
 const ic = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
-const EMBLEM = `<svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="24" r="18.5" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1.5 2.2"/><g fill="currentColor"><path d="M24 11c3.2 4.2 3.2 9.6 0 15-3.2-5.4-3.2-10.8 0-15z"/><path d="M24 26c-2.6-4.2-6.8-6.6-11.4-6.2 1.6 4.6 5.8 7 11.4 6.2z" opacity=".8"/><path d="M24 26c2.6-4.2 6.8-6.6 11.4-6.2-1.6 4.6-5.8 7-11.4 6.2z" opacity=".8"/><path d="M14.5 29.5h19l-2.2 3.2H16.7z"/><circle cx="24" cy="36.6" r="1.6"/></g></svg>`;
-
+const EMBLEM = '<img class="emblem" src="icon-192.png" alt="Shubh Labh Creations logo">';
 /* =====================================================================
    PRODUCT ILLUSTRATIONS (stand-ins for real catalogue photographs)
    ===================================================================== */
@@ -1190,7 +1222,7 @@ const SheetSync = {
     const c=this.cfg(), ctl=new AbortController(), t=setTimeout(()=>ctl.abort(), ms||120000);
     try{
       const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:c.token,action,...(payload||{})}),signal:ctl.signal});
-      let j; try{ j=await r.json(); }catch(e){ throw new Error('The link did not answer like the Shubh Laabh script. Check the web app link.'); }
+      let j; try{ j=await r.json(); }catch(e){ throw new Error('The Google Sheets web app returned an unexpected response. Check its deployment URL.'); }
       if(!j.ok) throw new Error(j.error==='Wrong code' ? 'Wrong secret code' : (j.error||'The sheet refused the request'));
       return j;
     }catch(e){ throw new Error(e.name==='AbortError' ? 'Took too long. Try again on better internet.' : (e.message==='Failed to fetch' ? 'No internet, or the web app link is wrong' : e.message)); }
@@ -1445,7 +1477,7 @@ function topbar(title,{sub='',back:showBack}={}){
 }
 function syncPill(){ if(Cloud.state==='ready' && Cloud.user) return `<span class="pill-dark"><span class="dot ${navigator.onLine?'':'busy'}"></span>${esc(Cloud.email().split('@')[0])} · ${Cloud.isOwner()?'owner':'staff'}${navigator.onLine?'':' · offline'}</span>`; const st=DB.settings, on=SheetSync.on(), n=SheetSync.pending(); return `<span class="pill-dark"><span class="dot ${st.syncing?'busy':''}"></span>${!on?'Google Sheet not connected':st.syncing?'Syncing to Google Sheet…':SheetSync.error?'Sheet: waiting ('+(n||'')+(n?' bills ':'')+'pending)':'Google Sheet synced '+ago(st.lastSync)}</span>`; }
 function brandHeader(){
-  return `<header class="brand"><div class="brand-row">${EMBLEM}<div><div class="brand-name">SHUBH LAABH CREATIONS</div><div class="brand-sub">Handmade Wall Hanging &amp; Decorative Products</div></div></div>
+  return `<header class="brand"><div class="brand-row">${EMBLEM}<div><div class="brand-name">SHUBH LABH CREATIONS</div><div class="brand-sub">Handmade Wall Hanging &amp; Decorative Products</div></div></div>
   <div class="brand-meta"><span class="pill-dark">${ic('store')}${esc(EVENT)}</span>${syncPill()}</div></header><div class="toran-edge"></div>`;
 }
 function totalsHTML(){
@@ -1472,7 +1504,7 @@ V.home = () => {
   const m=Metrics.today(); const all=Products.all();
   const low=all.filter(p=>Products.status(p)==='low').length, out=all.filter(p=>Products.status(p)==='out').length;
   const top=Metrics.top(5), maxQ=top.length?top[0].q:1;
-  return `${brandHeader()}<div class="pad stack">
+  return `${brandHeader()}<div class="pad stack home-dashboard">
     <button class="scan-hero" data-act="tab" data-arg="scan"><span class="scan-hero-ic">${ic('camera')}</span><span class="scan-hero-txt"><strong>Scan Product</strong><small>Photo → match → confirm → bill</small></span>${ic('chev')}</button>
     ${DB.products.length?'':`<div class="note info">${ic('info')}<span><b>Your catalogue is empty.</b> Add each product with its serial number, prices, stock and a real photo.</span></div><button class="btn btn-primary" data-act="adminNew">${ic('plus')} Add first product</button>`}
     <div class="row2"><button class="tile-btn" data-act="exhibition">${ic('store')}<span>Exhibition mode</span></button><button class="tile-btn" data-act="go" data-arg="search">${ic('search')}<span>Search product</span></button></div>
@@ -1613,7 +1645,7 @@ function qualityNote(r){
 function billSeg(on){ const n=DB.cart.items.length; return `<div class="seg"><button class="${on==='bill'?'on':''}" data-act="seg" data-arg="bill">Current bill${n?` (${n})`:''}</button><button class="${on==='history'?'on':''}" data-act="seg" data-arg="history">Sales history</button></div>`; }
 V.bill = () => {
   const lines=Billing.lines(); const c=DB.cart;
-  if(!lines.length) return `${topbar('Bills')}${billSeg('bill')}<div class="pad">${emptyState('receipt','No products in this bill','Scan a product to start a new bill. The bill builds up as you scan.',`<button class="btn btn-gold" data-act="tab" data-arg="scan" style="max-width:280px">${ic('camera')} Scan product</button>`)}</div>`;
+  if(!lines.length) return `${topbar('Bills')}${billSeg('bill')}<div class="pad">${emptyState('receipt','No products in this bill','Scan a product to start a new bill. The bill builds up as you scan.','<button class="btn btn-gold" data-act="tab" data-arg="scan" style="max-width:280px">' + ic('camera') + ' Scan product</button>')}</div>`;
   const sym=curInfo(c.currency).sym.trim(), nice=x=>x<10?Math.max(1,Math.round(x)):Math.round(x/5)*5, amts=Billing.intl()?[nice(500/rates()[c.currency]),nice(1000/rates()[c.currency])]:[100,196];
   const quick=[['pct',5,'5%'],['pct',10,'10%'],['amt',amts[0],sym+amts[0]],['amt',amts[1],sym+amts[1]],['amt',0,'No discount']];
   return `${topbar('Bills')}${billSeg('bill')}<div class="pad stack">
@@ -1663,7 +1695,7 @@ V.review = () => {
 
 function invoiceDoc(s){
   return `<article class="invoice" aria-label="Invoice ${esc(s.no)}">
-    <header class="inv-h">${EMBLEM}<div><div class="inv-brand">SHUBH LAABH CREATIONS</div><div class="inv-sub">Handmade Wall Hanging &amp; Decorative Products</div></div></header><div class="toran-edge"></div>
+    <header class="inv-h">${EMBLEM}<div><div class="inv-brand">SHUBH LABH CREATIONS</div><div class="inv-sub">Handmade Wall Hanging &amp; Decorative Products</div></div></header><div class="toran-edge"></div>
     <div class="inv-title"><h3>INVOICE</h3><span class="mono" style="font-size:12px">${esc(s.no)}</span></div>
     <div class="inv-meta"><div><span>Invoice No.</span><b class="mono">${esc(s.no)}</b></div><div><span>Date</span><b>${fmtDate(s.date)}, ${fmtTime(s.date)}</b></div><div><span>Customer</span><b>${esc(s.customer)}</b></div><div><span>Phone</span><b id="invPhone">${esc(s.phone||'—')}</b></div><div><span>Email</span><b id="invEmail">${esc(s.email||'—')}</b></div><div><span>Country</span><b>${esc(s.country||'India')}</b></div><div><span>Sold at</span><b>${esc(s.channel==='Exhibition'?EVENT:s.channel)}</b></div></div>
     <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Serial No.</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Disc.</th><th class="r">Amount</th></tr></thead><tbody>
@@ -1705,19 +1737,34 @@ function normPhone(p,country='India'){
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||'').trim());
 function billText(s,wa){
   const b = t => wa ? `*${t}*` : t;
-  return [b('SHUBH LAABH CREATIONS'),'Handmade Wall Hanging & Decorative Products','',`Invoice: ${s.no}`,`Date: ${fmtDate(s.date)}, ${fmtTime(s.date)}`,`Customer: ${s.customer}`,'',
+  return [b('SHUBH LABH CREATIONS'),'Handmade Wall Hanging & Decorative Products','',`Invoice: ${s.no}`,`Date: ${fmtDate(s.date)}, ${fmtTime(s.date)}`,`Customer: ${s.customer}`,'',
     ...s.items.map(i=>`• ${i.name} (Serial No. ${ser(i.serial)}) ${i.qty} × ${money(i.rate,saleCur(s))} = ${money(i.qty*i.rate,saleCur(s))}`),'',
     `Subtotal: ${money(s.subtotal,saleCur(s))}`, ...(s.discount?[`Discount: -${money(s.discount,saleCur(s))}`]:[]), b(`Total: ${money(s.total,saleCur(s))}`), `Paid by: ${s.payment}`,'','Thank you for supporting handmade!'].join('\n');
 }
-function mailLink(s){ return `mailto:${String(s.email).trim()}?subject=${encodeURIComponent(`Your invoice ${s.no} from Shubh Laabh Creations`)}&body=${encodeURIComponent(`Dear ${s.customer},\n\nThank you for shopping with Shubh Laabh Creations. Your invoice ${s.no} is attached as a PDF.\n`)}`; }
+function mailLink(s){ return `mailto:${String(s.email).trim()}?subject=${encodeURIComponent(`Your invoice ${s.no} from Shubh Labh Creations`)}&body=${encodeURIComponent(`Dear ${s.customer},\n\nThank you for shopping with Shubh Labh Creations. Your invoice ${s.no} is attached as a PDF.\n`)}`; }
 /* ---------- Sending service on this computer (serve.py) ----------
    When the app runs from http://localhost:5178, serve.py can send the PDF itself:
    WhatsApp through the official WhatsApp Business Cloud API, email through Gmail.
    Keys live only in shubh-laabh-creations/config.json on this computer. */
 const Backend = {
-  status:{email:false,whatsapp:false},
-  async check(){ try{ const r=await fetch('/api/status',{cache:'no-store'}); if(r.ok){ const j=await r.json(); this.status={email:!!j.email,whatsapp:!!j.whatsapp}; return; } }catch(e){} this.status={email:false,whatsapp:false}; },
-  async post(path,body){ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok) throw new Error(j.error||('sending failed ('+r.status+')')); return j; }
+status:{email:false,whatsapp:false},
+available:null,
+async check(){
+  try {
+    const r = await fetch('/api/status', {cache:'no-store'});
+    if (!r.ok) throw new Error('Status request failed');
+
+    const j = await r.json();
+    this.status = {
+      email: !!j.email,
+      whatsapp: !!j.whatsapp
+    };
+    this.available = true;
+  } catch(e) {
+    this.available = false;
+    this.status = {email:false,whatsapp:false};
+  }
+},
 };
 const blobB64 = b => new Promise((res,rej)=>{ const f=new FileReader(); f.onload=()=>res(String(f.result).split(',')[1]); f.onerror=rej; f.readAsDataURL(b); });
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
@@ -1793,9 +1840,29 @@ async function invoicePdf(s){
   // header band with toran scallops
   doc.setFillColor(...GOLD); for(let x=4;x<W+4;x+=8) doc.circle(x,40,2.8,'F');
   doc.setFillColor(...TEAL); doc.rect(0,0,W,40,'F');
-  doc.setDrawColor(...GOLD); doc.setLineWidth(.7); doc.circle(M+10,20,10,'S'); doc.setLineWidth(.25); doc.circle(M+10,20,8.4,'S');
-  doc.setFillColor(...GOLD); doc.ellipse(M+10,17.5,1.9,5,'F'); doc.ellipse(M+6.2,20.5,3.6,1.5,'F'); doc.ellipse(M+13.8,20.5,3.6,1.5,'F'); doc.rect(M+5.5,23,9,1.6,'F'); doc.circle(M+10,26.6,.8,'F');
-  txt('SHUBH LAABH CREATIONS',M+26,19.5,{font:'times',style:'bold',size:21,color:[255,255,255]});
+const logo = new Image();
+logo.src = 'icon-192.png';
+await logo.decode();
+
+const logoCanvas = document.createElement('canvas');
+logoCanvas.width = 192;
+logoCanvas.height = 192;
+
+const logoCtx = logoCanvas.getContext('2d');
+logoCtx.beginPath();
+logoCtx.arc(96, 96, 96, 0, Math.PI * 2);
+logoCtx.clip();
+logoCtx.drawImage(logo, 0, 0, 192, 192);
+
+doc.addImage(
+  logoCanvas.toDataURL('image/png'),
+  'PNG',
+  M,
+  10,
+  20,
+  20
+);
+  txt('SHUBH LABH CREATIONS',M+26,19.5,{font:'times',style:'bold',size:21,color:[255,255,255]});
   txt('Handmade Wall Hanging & Decorative Products',M+26,26.5,{size:10,color:[232,222,206]});
   txt(EVENT,M+26,32,{size:8.5,color:[190,212,212]});
   // title + meta
@@ -1840,7 +1907,7 @@ async function invoicePdf(s){
   txt('Every piece is made by hand, so small variations are part of its character.',W/2,H-26,{size:8.5,color:MUTE,align:'center'});
   doc.setFillColor(...GOLD); for(let x=4;x<W+4;x+=8) doc.circle(x,H-12,2.8,'F');
   doc.setFillColor(...TEAL); doc.rect(0,H-12,W,12,'F');
-  txt('SHUBH LAABH CREATIONS  |  Handmade in India',W/2,H-4.8,{size:8,color:[220,232,232],align:'center'});
+  txt('SHUBH LABH CREATIONS  |  Handmade in India',W/2,H-4.8,{size:8,color:[220,232,232],align:'center'});
   return doc.output('blob');
 }
 
@@ -1890,11 +1957,40 @@ V.product = () => {
 
 V.more = () => {
   const own=x=>Cloud.isOwner()?x:'';
-  const row=(act,arg,icon,t,sub)=>`<button class="list-row" data-act="${act}" data-arg="${arg}">${ic(icon)}<span class="lr-main"><b>${t}</b><small>${sub}</small></span>${ic('chev','chev')}</button>`;
+  const row=(act,arg,icon,t,sub,extraClass='')=>`<button class="list-row${extraClass ? ' '+extraClass : ''}" data-act="${act}" data-arg="${arg}">${ic(icon)}<span class="lr-main"><b>${t}</b><small>${sub}</small></span>${ic('chev','chev')}</button>`;
+  const sheetSettings = DB.settings || {};
+const sheetBills = SheetSync.pending();
+
+const sheetProducts = DB.products.filter(p =>
+  (sheetSettings.rowSent || {})[p.serial] !==
+  shHash(JSON.stringify(SheetSync.row(p)))
+).length;
+
+const sheetPhotos = DB.products.filter(p =>
+  p.photo &&
+  (sheetSettings.photoSent || {})[p.serial] !== shHash(p.photo)
+).length;
+
+const sheetPending = sheetBills + sheetProducts + sheetPhotos;
+
+const sheetStatus =
+  !SheetSync.on() ? 'Not configured' :
+  !navigator.onLine ? 'Offline · queued changes will send when online' :
+  SheetSync.running ? 'Syncing…' :
+  SheetSync.error ? 'Sync failed · check connection' :
+  sheetPending
+    ? `Pending: ${sheetBills} bills · ${sheetProducts} products · ${sheetPhotos} photos`
+    : DB.settings.lastSync
+      ? `No pending changes · last synced ${fmtDate(DB.settings.lastSync)} ${fmtTime(DB.settings.lastSync)}`
+      : 'Configured · awaiting first successful sync';
+      const communicationStatus =
+  Backend.available === null ? 'Checking local server…' :
+  !Backend.available ? 'Local server unavailable' :
+  `WhatsApp: ${Backend.status.whatsapp ? 'Configured' : 'Not configured'} · Email: ${Backend.status.email ? 'Configured' : 'Not configured'}`;
   return `${topbar('More')}<div class="pad stack menu">
     <div class="list">${row('go','account','user','Account & team',esc(Cloud.email()||'Not signed in')+(Cloud.role?' · '+Cloud.role:''))}${row('exhibition','','store','Exhibition mode','Fast counter screen for busy stalls')}${row('go','search','search','Search product','Serial number, name or category')}${row('tab','bills','receipt','Sales history','All invoices')}</div>
-    <div class="list">${own(row('go','admin','edit','Admin · Product management','Add products, edit price, stock, image'))}${row('tab','inventory','box','Inventory','Stock in, stock out, low stock')}${own(row('go','sync','cloud','Google Sheet copy',SheetSync.on()?(SheetSync.pending()?SheetSync.pending()+' bills waiting to send':'Connected'):'Optional report copy, not connected'))}${own(row('go','rates','cash','Currencies & rates','Rates, and add your own currencies'))}${own(row('go','categories','grid','Categories','Add your own product categories'))}${row('go','sending','chat','WhatsApp & email sending',Backend.status.whatsapp||Backend.status.email?'Direct PDF sending is on':'Set up direct PDF sending')}</div>
-    <div class="list">${own(row('go','accuracy','spark','Scanner accuracy test','Measure how often scans are right'))}${row('go','about','layers','How the system works','Workflow, architecture and future roadmap')}${own(row('resetAsk','','reset','Clear data on this phone','Reloads everything from the cloud'))}</div>
+    <div class="list">${own(row('go','admin','edit','Admin · Product management','Add products, edit price, stock, image'))}${row('tab','inventory','box','Inventory','Stock in, stock out, low stock')}${own(row('go','sync','cloud','Google Sheets connection',sheetStatus))}${own(row('go','rates','cash','Currencies & rates','Rates, and add your own currencies'))}${own(row('go','categories','grid','Categories','Add your own product categories'))}${row('go','sending','chat','WhatsApp & email sending',communicationStatus)}</div>
+    <div class="list">${own(row('go','accuracy','spark','Scanner accuracy test','Measure how often scans are right'))}${row('go','about','layers','How the system works','Workflow, architecture and future roadmap')}${own(row('resetAsk','','reset','Clear data on this phone','Reloads everything from the cloud','danger-row'))}</div>
     <p class="hint" style="text-align:center">Products, photos and bills are shared by every signed-in phone</p>
   </div>`;
 };
@@ -1902,7 +1998,7 @@ V.more = () => {
 V.exhibition = () => {
   const n=sum(DB.cart.items,i=>i.qty); const m=Metrics.today();
   return `<div class="exh">
-    <div class="exh-top">${EMBLEM}<div><b>SHUBH LAABH CREATIONS</b><small>${esc(EVENT)}</small></div><button class="exh-exit" data-act="exitExh">${ic('exit')} Exit</button></div>
+    <div class="exh-top">${EMBLEM}<div><b>SHUBH LABH CREATIONS</b><small>${esc(EVENT)}</small></div><button class="exh-exit" data-act="exitExh">${ic('exit')} Exit</button></div>
     <span class="exh-mode">● Exhibition mode</span>
     <button class="exh-billchip" data-act="go" data-arg="bill"><span><small>Current bill</small><b>${cm(Billing.total())}</b></span><span style="text-align:right"><small>${n} item${n===1?'':'s'}</small><small>Today ${inr(m.sales)} · ${m.bills} bills</small></span></button>
     <div class="exh-grid">
@@ -1987,11 +2083,12 @@ V.accuracy = () => {
 V.sending = () => {
   const B=Backend.status, on=x=>x?'<span class="badge b-ok">Connected</span>':'<span class="badge b-low">Not set up</span>';
   return `${topbar('WhatsApp & email sending')}<div class="pad stack">
-    <p class="muted">To send the PDF itself with one tap, the app's small server on this computer sends it for you. Fill in <span class="mono">config.json</span> in the <span class="mono">shubh-laabh-creations</span> folder. Your keys stay on this computer.</p>
+    <p class="muted">To send the PDF itself with one tap, the app's small server on this computer sends it for you. Fill in <span class="mono">config.json</span> in this app's project folder. Your keys stay on this computer.
+    </p>
     <div class="card stack" style="gap:8px"><div class="disc-h"><b>Email (Gmail)</b>${on(B.email)}</div>
       <ol class="steps-list"><li>Turn on 2-Step Verification for the Gmail account you will send from.</li><li>Create an App Password: Google Account → Security → App passwords.</li><li>In <span class="mono">config.json</span>, fill <span class="mono">email.address</span> and <span class="mono">email.app_password</span>.</li><li>Tap <b>Check again</b> below. No restart needed.</li></ol></div>
     <div class="card stack" style="gap:8px"><div class="disc-h"><b>WhatsApp (Business Cloud API)</b>${on(B.whatsapp)}</div>
-      <ol class="steps-list"><li>At developers.facebook.com create an app and add the <b>WhatsApp</b> product.</li><li>Copy the <b>Phone number ID</b> and an <b>access token</b> into <span class="mono">config.json</span> (<span class="mono">whatsapp.phone_number_id</span>, <span class="mono">whatsapp.access_token</span>).</li><li>WhatsApp only lets a business message a customer first with an approved template. Create a <b>Utility</b> template with a <b>Document</b> header and body “Thank you for shopping at Shubh Laabh Creations. Your invoice {{1}} is attached.” Put its name in <span class="mono">whatsapp.template</span>.</li><li>While testing, add your own numbers as test recipients in the Meta app.</li></ol></div>
+      <ol class="steps-list"><li>At developers.facebook.com create an app and add the <b>WhatsApp</b> product.</li><li>Copy the <b>Phone number ID</b> and an <b>access token</b> into <span class="mono">config.json</span> (<span class="mono">whatsapp.phone_number_id</span>, <span class="mono">whatsapp.access_token</span>).</li><li>WhatsApp only lets a business message a customer first with an approved template. Create a <b>Utility</b> template with a <b>Document</b> header and body “Thank you for shopping at Shubh Labh Creations. Your invoice {{1}} is attached.” Put its name in <span class="mono">whatsapp.template</span>.</li><li>While testing, add your own numbers as test recipients in the Meta app.</li></ol></div>
     <button class="btn btn-primary" data-act="checkBackend">${ic('refresh')} Check again</button>
     <p class="hint">Direct sending works when the app is opened at http://localhost:5178 (started with serve.py). Without it, WhatsApp opens the customer’s chat and saves the PDF to attach, and email opens your mail app.</p>
   </div>`;
@@ -2058,7 +2155,7 @@ function loginHTML(){
     ${err}<button class="btn btn-primary" data-act="cloudClaim" ${C0.busy?'disabled':''}>${C0.busy?'Setting up…':'Make me the owner'}</button></div><button class="link" data-act="cloudOut" style="align-self:center">Sign out</button>`;
   else if(st==='noRole') body=`<div class="card stack"><b>No access yet</b><p class="muted"><b>${esc(C0.email())}</b> has not been added to the shop. Ask the owner to add this email in <b>More → Account &amp; team</b>, then sign in again.</p></div><button class="btn" data-act="cloudOut">Sign out</button>`;
   else body=`<div class="card stack"><b>Could not continue</b>${err||'<p class="err">Something went wrong.</p>'}</div><button class="btn btn-primary" data-act="cloudRetry">Try again</button><button class="link" data-act="cloudOut" style="align-self:center">Sign out</button>`;
-  return `<main id="main"><div class="pad stack" style="max-width:420px;margin:0 auto;padding-top:48px">${logo}<h1 class="h-display" style="text-align:center">Shubh Laabh Creations</h1><p class="muted" style="text-align:center;margin-top:-6px">Sign in to bill, scan and manage stock</p>${body}</div></main>`;
+  return `<main id="main"><div class="pad stack" style="max-width:420px;margin:0 auto;padding-top:48px">${logo}<h1 class="h-display" style="text-align:center">Shubh Labh Creations</h1><p class="muted" style="text-align:center;margin-top:-6px">Sign in to bill, scan and manage stock</p>${body}</div></main>`;
 }
 V.account = () => {
   const C0=Cloud, own=C0.isOwner(), em=C0.email();
@@ -2084,7 +2181,7 @@ V.about = () => {
   const future=[['Real AI image recognition','Recognition service'],['Google Sheets','Product repository'],['Cloud database','Product repository'],['Real product photo library','Catalogue images'],['PDF invoices','Invoice service'],['WhatsApp invoice sharing','Invoice service'],['UPI payment integration','Payment service'],['Multi-user access','Staff logins per stall'],['Online orders','New sales channel'],['International orders','Currency and shipping']];
   return `${topbar('How the system works')}<div class="pad stack">
     <div><span class="eyebrow warn">AI-assisted Exhibition Sales &amp; Inventory Management System</span><h2 class="h-display" style="margin-top:6px">Photo → product match → human verification → bill → inventory update</h2></div>
-    <p class="muted">Built for Shubh Laabh Creations, where many handmade products look alike but differ in size, design and price. The system removes manual lookup and typing while the seller stays in control of every identification.</p>
+    <p class="muted">Built for Shubh Labh Creations, where many handmade products look alike but differ in size, design and price. The system removes manual lookup and typing while the seller stays in control of every identification.</p>
     <ol class="flow">${steps.map(([i,t,d,h])=>`<li class="${h?'human':''}"><span class="fi">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
     <p class="hint">Gold steps are where the seller decides.</p>
     <div class="sec-h"><h2>Architecture</h2></div>
@@ -2369,8 +2466,8 @@ const A = {
     if(Backend.status.email){
       toast('Emailing the PDF…');
       try{ const blob=await getPdf(s);
-        await Backend.post('/api/send-email',{to:s.email.trim(),subject:`Your invoice ${s.no} from Shubh Laabh Creations`,filename:pdfName(s),pdf:await blobB64(blob),
-          text:`Dear ${s.customer},\n\nThank you for shopping with Shubh Laabh Creations. Your invoice ${s.no} for ${money(s.total,saleCur(s))} is attached as a PDF.\n\nWith regards,\nShubh Laabh Creations\nHandmade Wall Hanging & Decorative Products`});
+        await Backend.post('/api/send-email',{to:s.email.trim(),subject:`Your invoice ${s.no} from Shubh Labh Creations`,filename:pdfName(s),pdf:await blobB64(blob),
+          text:`Dear ${s.customer},\n\nThank you for shopping with Shubh Labh Creations. Your invoice ${s.no} for ${money(s.total,saleCur(s))} is attached as a PDF.\n\nWith regards,\nShubh Labh Creations\nHandmade Wall Hanging & Decorative Products`});
         markShared('mail'); toast('✓ PDF emailed to '+s.email.trim()); }
       catch(e){ toast('Email: '+e.message); }
       return;

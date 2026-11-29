@@ -1,4 +1,4 @@
-"""Shubh Laabh Creations: local app server + sending service.
+"""Shubh Labh Creations: local app server + sending service.
 
 Run:   python serve.py            (then open http://localhost:5178)
 
@@ -40,7 +40,7 @@ def whatsapp_ready(c):
 def send_email(c, d):
     e = c["email"]
     msg = EmailMessage()
-    msg["From"] = f'{e.get("from_name", "Shubh Laabh Creations")} <{e["address"]}>'
+    msg["From"] = f'{e.get("from_name", "Shubh Labh Creations")} <{e["address"]}>'
     msg["To"] = d["to"]
     msg["Subject"] = d.get("subject", "Your invoice")
     msg.set_content(d.get("text", "Your invoice is attached."))
@@ -142,7 +142,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     c = load_config()
-    print(f"Shubh Laabh Creations running at http://localhost:{PORT}")
+    print(f"Shubh Labh Creations running at http://localhost:{PORT}")
     print(f"  Email sending:    {'ON' if email_ready(c) else 'off (fill config.json)'}")
     print(f"  WhatsApp sending: {'ON' if whatsapp_ready(c) else 'off (fill config.json)'}")
     # 127.0.0.1 only: the sending service is not reachable from other devices on the network
