@@ -6,11 +6,18 @@
    - The scanner's model files are saved by the app itself the first time the scanner loads.
    - /api/* (sending by WhatsApp or email) always goes to the network and is never saved.
    Change VERSION whenever you change the lists below, so phones pick up the new lists. */
-const VERSION = 'v5';
+const VERSION = 'v8';
 const SHELL = 'slc-shell-' + VERSION;
 const CDN = 'slc-cdn-' + VERSION;
 
-const SHELL_FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'favicon.png'];
+const SHELL_FILES = [
+  'manifest.webmanifest',
+  'favicon-round.png',
+  'icon-round-180.png',
+  'icon-round-192.png',
+  'icon-round-512.png',
+  'icon-round-512-maskable.png'
+];
 const CDN_FILES = [
   TF,
   TF + '/dist/ort-wasm-simd-threaded.jsep.mjs',

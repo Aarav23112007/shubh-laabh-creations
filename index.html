@@ -3,8 +3,8 @@
 <title>Shubh Labh Creations</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D5561">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon-round.png">
+<link rel="apple-touch-icon" href="icon-round-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shubh Labh">
@@ -493,6 +493,32 @@ td.nm{min-width:120px;font-weight:600}
 .roadmap small{color:var(--muted);font-weight:500;font-size:11.5px}
 .h-display{font-family:var(--f-display);font-weight:400;font-size:21px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Camera icon in the empty bill button */
+.empty .btn svg.ic {
+  color: var(--ink);
+  stroke: var(--ink);
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-block;
+}
+/* Clear data warning in More menu */
+.danger-row {
+  background: rgba(192, 57, 43, 0.09);
+}
+
+.danger-row > svg.ic:not(.chev) {
+  color: var(--bad) !important;
+  stroke: var(--bad) !important;
+}
+
+.danger-row .lr-main b {
+  color: var(--bad);
+}
+
+button.list-row.danger-row:hover {
+  background: rgba(192, 57, 43, 0.16);
+}
 </style>
 
 <div id="app"></div>
@@ -1478,7 +1504,7 @@ V.home = () => {
   const m=Metrics.today(); const all=Products.all();
   const low=all.filter(p=>Products.status(p)==='low').length, out=all.filter(p=>Products.status(p)==='out').length;
   const top=Metrics.top(5), maxQ=top.length?top[0].q:1;
-  return `${brandHeader()}<div class="pad stack">
+  return `${brandHeader()}<div class="pad stack home-dashboard">
     <button class="scan-hero" data-act="tab" data-arg="scan"><span class="scan-hero-ic">${ic('camera')}</span><span class="scan-hero-txt"><strong>Scan Product</strong><small>Photo → match → confirm → bill</small></span>${ic('chev')}</button>
     ${DB.products.length?'':`<div class="note info">${ic('info')}<span><b>Your catalogue is empty.</b> Add each product with its serial number, prices, stock and a real photo.</span></div><button class="btn btn-primary" data-act="adminNew">${ic('plus')} Add first product</button>`}
     <div class="row2"><button class="tile-btn" data-act="exhibition">${ic('store')}<span>Exhibition mode</span></button><button class="tile-btn" data-act="go" data-arg="search">${ic('search')}<span>Search product</span></button></div>
@@ -1619,7 +1645,7 @@ function qualityNote(r){
 function billSeg(on){ const n=DB.cart.items.length; return `<div class="seg"><button class="${on==='bill'?'on':''}" data-act="seg" data-arg="bill">Current bill${n?` (${n})`:''}</button><button class="${on==='history'?'on':''}" data-act="seg" data-arg="history">Sales history</button></div>`; }
 V.bill = () => {
   const lines=Billing.lines(); const c=DB.cart;
-  if(!lines.length) return `${topbar('Bills')}${billSeg('bill')}<div class="pad">${emptyState('receipt','No products in this bill','Scan a product to start a new bill. The bill builds up as you scan.',`<button class="btn btn-gold" data-act="tab" data-arg="scan" style="max-width:280px">${ic('camera')} Scan product</button>`)}</div>`;
+  if(!lines.length) return `${topbar('Bills')}${billSeg('bill')}<div class="pad">${emptyState('receipt','No products in this bill','Scan a product to start a new bill. The bill builds up as you scan.','<button class="btn btn-gold" data-act="tab" data-arg="scan" style="max-width:280px">' + ic('camera') + ' Scan product</button>')}</div>`;
   const sym=curInfo(c.currency).sym.trim(), nice=x=>x<10?Math.max(1,Math.round(x)):Math.round(x/5)*5, amts=Billing.intl()?[nice(500/rates()[c.currency]),nice(1000/rates()[c.currency])]:[100,196];
   const quick=[['pct',5,'5%'],['pct',10,'10%'],['amt',amts[0],sym+amts[0]],['amt',amts[1],sym+amts[1]],['amt',0,'No discount']];
   return `${topbar('Bills')}${billSeg('bill')}<div class="pad stack">
@@ -1721,9 +1747,24 @@ function mailLink(s){ return `mailto:${String(s.email).trim()}?subject=${encodeU
    WhatsApp through the official WhatsApp Business Cloud API, email through Gmail.
    Keys live only in shubh-laabh-creations/config.json on this computer. */
 const Backend = {
-  status:{email:false,whatsapp:false},
-  async check(){ try{ const r=await fetch('/api/status',{cache:'no-store'}); if(r.ok){ const j=await r.json(); this.status={email:!!j.email,whatsapp:!!j.whatsapp}; return; } }catch(e){} this.status={email:false,whatsapp:false}; },
-  async post(path,body){ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok) throw new Error(j.error||('sending failed ('+r.status+')')); return j; }
+status:{email:false,whatsapp:false},
+available:null,
+async check(){
+  try {
+    const r = await fetch('/api/status', {cache:'no-store'});
+    if (!r.ok) throw new Error('Status request failed');
+
+    const j = await r.json();
+    this.status = {
+      email: !!j.email,
+      whatsapp: !!j.whatsapp
+    };
+    this.available = true;
+  } catch(e) {
+    this.available = false;
+    this.status = {email:false,whatsapp:false};
+  }
+},
 };
 const blobB64 = b => new Promise((res,rej)=>{ const f=new FileReader(); f.onload=()=>res(String(f.result).split(',')[1]); f.onerror=rej; f.readAsDataURL(b); });
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
@@ -1916,11 +1957,40 @@ V.product = () => {
 
 V.more = () => {
   const own=x=>Cloud.isOwner()?x:'';
-  const row=(act,arg,icon,t,sub)=>`<button class="list-row" data-act="${act}" data-arg="${arg}">${ic(icon)}<span class="lr-main"><b>${t}</b><small>${sub}</small></span>${ic('chev','chev')}</button>`;
+  const row=(act,arg,icon,t,sub,extraClass='')=>`<button class="list-row${extraClass ? ' '+extraClass : ''}" data-act="${act}" data-arg="${arg}">${ic(icon)}<span class="lr-main"><b>${t}</b><small>${sub}</small></span>${ic('chev','chev')}</button>`;
+  const sheetSettings = DB.settings || {};
+const sheetBills = SheetSync.pending();
+
+const sheetProducts = DB.products.filter(p =>
+  (sheetSettings.rowSent || {})[p.serial] !==
+  shHash(JSON.stringify(SheetSync.row(p)))
+).length;
+
+const sheetPhotos = DB.products.filter(p =>
+  p.photo &&
+  (sheetSettings.photoSent || {})[p.serial] !== shHash(p.photo)
+).length;
+
+const sheetPending = sheetBills + sheetProducts + sheetPhotos;
+
+const sheetStatus =
+  !SheetSync.on() ? 'Not configured' :
+  !navigator.onLine ? 'Offline · queued changes will send when online' :
+  SheetSync.running ? 'Syncing…' :
+  SheetSync.error ? 'Sync failed · check connection' :
+  sheetPending
+    ? `Pending: ${sheetBills} bills · ${sheetProducts} products · ${sheetPhotos} photos`
+    : DB.settings.lastSync
+      ? `No pending changes · last synced ${fmtDate(DB.settings.lastSync)} ${fmtTime(DB.settings.lastSync)}`
+      : 'Configured · awaiting first successful sync';
+      const communicationStatus =
+  Backend.available === null ? 'Checking local server…' :
+  !Backend.available ? 'Local server unavailable' :
+  `WhatsApp: ${Backend.status.whatsapp ? 'Configured' : 'Not configured'} · Email: ${Backend.status.email ? 'Configured' : 'Not configured'}`;
   return `${topbar('More')}<div class="pad stack menu">
     <div class="list">${row('go','account','user','Account & team',esc(Cloud.email()||'Not signed in')+(Cloud.role?' · '+Cloud.role:''))}${row('exhibition','','store','Exhibition mode','Fast counter screen for busy stalls')}${row('go','search','search','Search product','Serial number, name or category')}${row('tab','bills','receipt','Sales history','All invoices')}</div>
-    <div class="list">${own(row('go','admin','edit','Admin · Product management','Add products, edit price, stock, image'))}${row('tab','inventory','box','Inventory','Stock in, stock out, low stock')}${own(row('go','sync','cloud','Google Sheet copy',SheetSync.on()?(SheetSync.pending()?SheetSync.pending()+' bills waiting to send':'Connected'):'Optional report copy, not connected'))}${own(row('go','rates','cash','Currencies & rates','Rates, and add your own currencies'))}${own(row('go','categories','grid','Categories','Add your own product categories'))}${row('go','sending','chat','WhatsApp & email sending',Backend.status.whatsapp||Backend.status.email?'Direct PDF sending is on':'Set up direct PDF sending')}</div>
-    <div class="list">${own(row('go','accuracy','spark','Scanner accuracy test','Measure how often scans are right'))}${row('go','about','layers','How the system works','Workflow, architecture and future roadmap')}${own(row('resetAsk','','reset','Clear data on this phone','Reloads everything from the cloud'))}</div>
+    <div class="list">${own(row('go','admin','edit','Admin · Product management','Add products, edit price, stock, image'))}${row('tab','inventory','box','Inventory','Stock in, stock out, low stock')}${own(row('go','sync','cloud','Google Sheets connection',sheetStatus))}${own(row('go','rates','cash','Currencies & rates','Rates, and add your own currencies'))}${own(row('go','categories','grid','Categories','Add your own product categories'))}${row('go','sending','chat','WhatsApp & email sending',communicationStatus)}</div>
+    <div class="list">${own(row('go','accuracy','spark','Scanner accuracy test','Measure how often scans are right'))}${row('go','about','layers','How the system works','Workflow, architecture and future roadmap')}${own(row('resetAsk','','reset','Clear data on this phone','Reloads everything from the cloud','danger-row'))}</div>
     <p class="hint" style="text-align:center">Products, photos and bills are shared by every signed-in phone</p>
   </div>`;
 };
