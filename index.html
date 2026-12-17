@@ -214,6 +214,14 @@ button.list-row:hover{background:var(--sunk)}
 .engine{font-size:12.5px;color:var(--muted);margin:0}.engine.ok{color:var(--ok)}
 .upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--app);padding:10px 12px 10px 16px;border-radius:14px;font-size:14px;box-shadow:var(--shadow);max-width:calc(100% - 24px)}
 .upd-bar button{background:var(--marigold);color:var(--marigold-ink);font-weight:800;border-radius:10px;padding:8px 12px}
+.vf video{transform-origin:center;transition:transform .12s}
+.vf{touch-action:pan-y}
+.zoom-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:var(--peacock-ink);color:#fff;margin-top:-4px}
+.zoom-bar .zq{min-width:36px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;font-size:13px;text-align:center}
+.zoom-bar .zq.on{background:#E8A743;color:#1E1304}
+.zoom-bar .zstep{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:18px;font-weight:800;text-align:center;line-height:30px}
+.zoom-bar input{flex:1;min-width:0;accent-color:#E8A743}
+#zoomVal{font-size:12px;font-weight:800;min-width:30px;text-align:right}
 .scanline{position:absolute;left:0;right:0;height:70px;top:-70px;background:linear-gradient(180deg,transparent,rgba(232,167,67,.45),transparent);animation:scan 1.4s linear infinite}
 .is-analysing img{filter:saturate(.8) brightness(.85)}
 @keyframes scan{to{top:100%}}
@@ -1532,7 +1540,7 @@ V.scan = () => {
     return `${topbar('Scan Product',{sub:'Step 1 · Take or upload a product photo'})}<div class="pad stack">
       ${addedBar()}
       ${scanCatBar()}
-      <div class="vf">${Cam.stream?`<video id="vfVideo" autoplay playsinline muted></video><div class="guide" id="vfGuide"></div><span class="vf-tag" id="vfTag">Keep the item inside the box, then tap the button</span>${Cam.hasTorch()?`<button class="vf-torch ${Cam.torch?'on':''}" data-act="torch" aria-label="Flash" aria-pressed="${Cam.torch}">⚡</button>`:''}`:`<div class="vf-empty">${ic('camera')}<span>${Cam.starting?'Starting camera…':S.camErr?esc(S.camErr):'Tap the camera button to open the live camera.<br>The serial number does not need to be visible.'}</span></div>`}<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+      <div class="vf">${Cam.stream?`<video id="vfVideo" autoplay playsinline muted></video><div class="guide" id="vfGuide"></div><span class="vf-tag" id="vfTag">Keep the item inside the box, then tap the button</span>${Cam.hasTorch()?`<button class="vf-torch ${Cam.torch?'on':''}" data-act="torch" aria-label="Flash" aria-pressed="${Cam.torch}">⚡</button>`:''}`:`<div class="vf-empty">${ic('camera')}<span>${Cam.starting?'Starting camera…':S.camErr?esc(S.camErr):'Tap the camera button to open the live camera.<br>The serial number does not need to be visible.'}</span></div>`}<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>${zoomBar()}
       <div class="cam-actions">
         <span class="cam-side"><button class="icon-btn" data-act="upload" aria-label="Upload photo or use phone camera">${ic('image')}</button>Upload</span>
         <button class="shutter" data-act="${Cam.stream?'snap':'openCam'}" aria-label="${Cam.stream?'Capture photo':'Open camera'}">${ic('camera')}</button>
@@ -2221,7 +2229,7 @@ function sheetHTML(){
   if(sh.type==='adminCam'){
     return `<div class="sheet-back" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-label="Take product photo"><span class="grab"></span>
       <h2 class="h-display">Take product photo</h2>
-      <div class="vf">${Cam.stream?`<video id="vfVideo" autoplay playsinline muted></video><span class="vf-tag" id="vfTag">Fill the frame with the product</span>${Cam.hasTorch()?`<button class="vf-torch ${Cam.torch?'on':''}" data-act="torch" aria-label="Flash" aria-pressed="${Cam.torch}">⚡</button>`:''}`:`<div class="vf-empty">${ic('camera')}<span>${Cam.starting||!S.camErr?'Starting camera…':esc(S.camErr)}</span></div>`}<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+      <div class="vf">${Cam.stream?`<video id="vfVideo" autoplay playsinline muted></video><span class="vf-tag" id="vfTag">Fill the frame with the product</span>${Cam.hasTorch()?`<button class="vf-torch ${Cam.torch?'on':''}" data-act="torch" aria-label="Flash" aria-pressed="${Cam.torch}">⚡</button>`:''}`:`<div class="vf-empty">${ic('camera')}<span>${Cam.starting||!S.camErr?'Starting camera…':esc(S.camErr)}</span></div>`}<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>${zoomBar()}
       ${Cam.stream?`<button class="btn btn-gold btn-xl" data-act="adminSnap">${ic('camera')} Capture photo</button>`:''}
       ${S.camErr?`<button class="btn btn-gold" data-act="adminPhoneCam">${ic('camera')} Use phone camera / choose photo</button>`:''}
       <p class="hint">Use a plain background and good light, with the product filling the frame. The scanner compares against this photo.</p>
@@ -2309,6 +2317,13 @@ function addedBar(){
 }
 function refreshBar(){ const el=$('#addedBar'); if(el) el.outerHTML=addedBar(); }
 function tickUndo(){ clearInterval(S.undoT); S.undoT=setInterval(()=>{ refreshBar(); if(!S.lastAdded || Date.now()-S.lastAdded.t>3300) clearInterval(S.undoT); },500); }
+function zoomBar(){
+  if(!Cam.stream) return ''; const r=Cam.zoomRange(), z=Cam.zoom, qs=[1,2,3].filter(x=>x<=r.max);
+  return `<div class="zoom-bar" aria-label="Zoom">${qs.map(x=>`<button class="zq ${Math.abs(x-z)<.05?'on':''}" data-act="zoomTo" data-arg="${x}">${x}×</button>`).join('')}
+    <button class="zstep" data-act="zoomStep" data-arg="-1" aria-label="Zoom out">−</button>
+    <input id="zoomRange" type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${z}" data-in="zoom" aria-label="Zoom level">
+    <button class="zstep" data-act="zoomStep" data-arg="1" aria-label="Zoom in">+</button><span id="zoomVal">${z.toFixed(1).replace(/\.0$/,'')}×</span></div>`;
+}
 function recentItems(){ const seen=new Set(), out=[]; for(const sale of DB.sales) for(const it of sale.items){ const p=Products.get(it.serial); if(p && !seen.has(p.serial)){ seen.add(p.serial); out.push(p); if(out.length===6) return out; } } return out; }
 /* ---------- live camera (works on https / localhost / local file; blocked inside some embedded viewers) ---------- */
 const Cam = {
@@ -2320,6 +2335,27 @@ const Cam = {
     this.torch=false;
   },
   track(){ return this.stream ? this.stream.getVideoTracks()[0] : null; },
+  /* Zoom: uses the camera's own zoom when the phone supports it (sharpest); otherwise digital zoom.
+     Digital zoom enlarges the preview; the scanner then reads only the zoomed area inside the guide box. */
+  zoom:1,
+  zoomRange(){ try{ const c=this.track()?.getCapabilities?.(); if(c && c.zoom && c.zoom.max>c.zoom.min) return {min:Math.max(1,c.zoom.min), max:Math.min(10,c.zoom.max), step:c.zoom.step||.1, hw:true}; }catch(e){} return {min:1, max:4, step:.1, hw:false}; },
+  async setZoom(z){
+    const r=this.zoomRange(); z=Math.min(r.max,Math.max(r.min,Math.round(z*10)/10)); this.zoom=z;
+    const v=$('#vfVideo');
+    if(r.hw){ try{ await this.track().applyConstraints({advanced:[{zoom:z}]}); if(v) v.style.transform=''; }catch(e){ if(v) v.style.transform=`scale(${z})`; } }
+    else if(v) v.style.transform = z>1 ? `scale(${z})` : '';
+    const lab=$('#zoomVal'); if(lab) lab.textContent=z.toFixed(1).replace(/\.0$/,'')+'×';
+    const sl=$('#zoomRange'); if(sl && +sl.value!==z) sl.value=z;
+    document.querySelectorAll('.zq').forEach(b=>b.classList.toggle('on', Math.abs(+b.dataset.arg-z)<.05));
+  },
+  /* two-finger pinch on the camera view */
+  pinch(vf){
+    if(!vf || vf._pinch) return; vf._pinch=true; let d0=0, z0=1;
+    const dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+    vf.addEventListener('touchstart',e=>{ if(e.touches.length===2){ d0=dist(e.touches); z0=this.zoom; } },{passive:true});
+    vf.addEventListener('touchmove',e=>{ if(e.touches.length===2 && d0){ e.preventDefault(); this.setZoom(z0*dist(e.touches)/d0); } },{passive:false});
+    vf.addEventListener('touchend',()=>{ d0=0; },{passive:true});
+  },
   hasTorch(){ try{ const c=this.track()?.getCapabilities?.(); return !!(c && c.torch); }catch(e){ return false; } },
   async setTorch(on){ try{ await this.track().applyConstraints({advanced:[{torch:on}]}); this.torch=on; }catch(e){ toast('Flash is not available on this camera.'); } },
   /* take 3 frames ~0.15 s apart and keep the sharpest (reduces blur from moving hands) */
@@ -2329,14 +2365,18 @@ const Cam = {
   watchLight(){ clearInterval(this.lightT); const c=document.createElement('canvas'); c.width=c.height=24; const x=c.getContext('2d',{willReadFrequently:true});
     this.lightT=setInterval(()=>{ const v=$('#vfVideo'), tag=$('#vfTag'); if(!v||!tag||!v.videoWidth) return; x.drawImage(v,0,0,24,24); const d=x.getImageData(0,0,24,24).data; let m=0; for(let i=0;i<d.length;i+=4) m+=.299*d[i]+.587*d[i+1]+.114*d[i+2]; m/=576*255;
       tag.textContent = m<.18 ? (this.hasTorch()&&!this.torch?'Low light: tap ⚡ for flash, or move closer to light':'Low light: move closer to light (it will still be brightened)') : 'Keep the item inside the box, then tap the button'; tag.classList.toggle('warn',m<.18); },900); },
-  stop(){ clearInterval(this.lightT); if(this.stream) this.stream.getTracks().forEach(t=>t.stop()); this.stream=null; this.torch=false; },
-  attach(){ const v=$('#vfVideo'); if(v && this.stream && v.srcObject!==this.stream){ v.srcObject=this.stream; v.play().catch(()=>{}); } },
+  stop(){ clearInterval(this.lightT); if(this.stream) this.stream.getTracks().forEach(t=>t.stop()); this.stream=null; this.torch=false; this.zoom=1; },
+  attach(){ const v=$('#vfVideo'); if(v && this.stream && v.srcObject!==this.stream){ v.srcObject=this.stream; v.play().catch(()=>{}); } if(v && this.stream){ this.pinch(v.closest('.vf')); if(this.zoom>1 && !this.zoomRange().hw) v.style.transform=`scale(${this.zoom})`; this.setZoom(this.zoom); } },
   /* only the part inside the guide box is read, downscaled to 320 px, so the background is ignored and it is fast */
   snap(){ const v=$('#vfVideo'); if(!v || !v.videoWidth) return null;
-    const vr=v.getBoundingClientRect(), g=$('#vfGuide'), gr=g?g.getBoundingClientRect():null;
-    const s=Math.max(vr.width/v.videoWidth, vr.height/v.videoHeight), ox=(vr.width-v.videoWidth*s)/2, oy=(vr.height-v.videoHeight*s)/2;
+    // positions come from the layout (not the animated preview), so the photo always matches the zoom chosen
+    const box=(v.parentElement||v).getBoundingClientRect(), W=v.clientWidth||box.width, H=v.clientHeight||box.height, g=$('#vfGuide'), gr=g?g.getBoundingClientRect():null;
+    const s=Math.max(W/v.videoWidth, H/v.videoHeight), ox=(W-v.videoWidth*s)/2, oy=(H-v.videoHeight*s)/2;
+    const z = (this.zoom>1 && !this.zoomRange().hw) ? this.zoom : 1, cx=W/2, cy=H/2;   // digital zoom enlarges around the centre
     let sx=0, sy=0, sw=v.videoWidth, sh=v.videoHeight;
-    if(gr && gr.width){ sx=(gr.left-vr.left-ox)/s; sy=(gr.top-vr.top-oy)/s; sw=gr.width/s; sh=gr.height/s; }
+    if(gr && gr.width){ const gl=cx+(gr.left-box.left-cx)/z, gt=cy+(gr.top-box.top-cy)/z;
+      sx=(gl-ox)/s; sy=(gt-oy)/s; sw=gr.width/z/s; sh=gr.height/z/s; }
+    else if(z>1){ sw=v.videoWidth/z; sh=v.videoHeight/z; sx=(v.videoWidth-sw)/2; sy=(v.videoHeight-sh)/2; }
     sx=Math.max(0,sx); sy=Math.max(0,sy); sw=Math.min(sw,v.videoWidth-sx); sh=Math.min(sh,v.videoHeight-sy);
     const c=document.createElement('canvas'); c.width=c.height=320; c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,320,320); return c.toDataURL('image/jpeg',.88); }
 };
@@ -2401,6 +2441,8 @@ const A = {
   openCam(){ S.camWanted=true; S.camErr=null; startCam(); },
   async snap(){ if(S.snapping) return; S.snapping=true; const ph=await Cam.snapBest(); S.snapping=false; if(!ph){ toast('Camera is still starting. Try again.'); return; } analyse(ph,{photo:ph,cropped:true}); },
   async torch(){ await Cam.setTorch(!Cam.torch); render(); },
+  zoomTo(z){ Cam.setZoom(+z); },
+  zoomStep(d){ Cam.setZoom(Cam.zoom + (+d)*.5); },
   phoneCam(){ $('#fileCam').click(); },
   upload(){ $('#fileUp').click(); },
   cancelScan(){ startScan(); render(); },
@@ -2587,6 +2629,7 @@ const IN = {
   disc(t){ let v=Math.max(0,parseFloat(t.value)||0); if(DB.cart.discType==='pct') v=Math.min(v,100); DB.cart.discVal=v; save(); $('#totals').innerHTML=totalsHTML(); document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on')); },
   customer(t){ DB.cart.customer=t.value; save(); },
   phone(t){ DB.cart.phone=t.value; save(); },
+  zoom(t){ Cam.setZoom(parseFloat(t.value)||1); },
   rate(t){ const v=parseFloat(t.value); if(v>0){ DB.settings.rates=Object.assign({},DB.settings.rates,{[t.dataset.code]:v}); save(); } },
   email(t){ DB.cart.email=t.value; save(); },
   salePhone(t){ const s=curSale(); s.phone=t.value.trim(); save(); Cloud.touchSale(s); $('#sendBtns').innerHTML=sendBtns(s); const c=$('#invPhone'); if(c) c.textContent=s.phone||'—'; },
